@@ -30,6 +30,7 @@
 
     #add-vocab-form { margin-top:1.5rem; border-top:1px dashed #ddd; padding-top:1rem; }
     #add-vocab-form input { display:block; width:100%; box-sizing:border-box; margin-bottom:.5rem; padding:.55rem; border:1px solid #ddd; border-radius:6px; }
+    .vocab-buttons { display:flex; gap:.5rem; margin-top:.6rem; }
 
     .calc-group { margin-bottom:1rem; }
     .calc-label { display:block; margin-bottom:.3rem; color:var(--muted); }
@@ -57,15 +58,15 @@
       <h2>Словарик</h2>
       <ul id="vocab-list"></ul>
       <div id="add-vocab-form">
-        <h3>Добавить слово</h3>
-        <input type="text" id="vocab-word" placeholder="Основное слово (СюэБао)">
+        <h3 id="add-vocab-title">Добавить слово</h3>
+        <input type="text" id="vocab-word" placeholder="Основное слово (Сюэ Бао)">
         <input type="text" id="vocab-pinyin" placeholder="Пиньинь (xuě bào)">
         <input type="text" id="vocab-ru" placeholder="RU перевод (снежный барс)">
-        <input type="text" id="vocab-tt" placeholder="TT перевод (кар башы)">
+        <input type="text" id="vocab-tt" placeholder="TT перевод (ак барс)">
         <input type="text" id="vocab-en" placeholder="EN перевод (snow leopard)">
         <input type="text" id="vocab-kz" placeholder="KZ перевод (қар барысы)">
         <input type="text" id="vocab-bash" placeholder="BASH перевод (ҡар барыҫы)">
-        <button class="btn btn-slovar" onclick="addVocab()">Добавить</button>
+        <button class="btn btn-slovar" id="add-vocab-btn" onclick="addVocab()">Добавить</button>
       </div>
     </section>
 
@@ -92,7 +93,7 @@
       <p class="about-text">
         Мой маленький уютный уголок: здесь я собираю слова на разных языках,
         считаю петли для вязания и просто радуюсь мелочам. 🧶✨<br/><br/>
-        СюэБао — снежный барс — уже тут, а дальше будет ещё интереснее.
+        Сюэ Бао — снежный барс — уже тут, а дальше будет ещё интереснее.
       </p>
     </section>
   </main>
@@ -112,56 +113,73 @@
 
     function getVocabs() {
       const items = JSON.parse(localStorage.getItem('myVocab') || '[]');
-      // старый формат {word, desc} превращаем в новый
       return items.map(it => it.ru || !it.desc ? it : Object.assign({}, it, { ru: it.desc }));
     }
 
-    <button class="btn btn-slovar" style="margin-top:.5rem; padding:.45rem .9rem; font-size:.85rem;" onclick="editVocab(${idx})">✏️ Редактировать</button>
-<button class="btn btn-export" style="margin-top:.5rem; padding:.45rem .9rem; font-size:.85rem;" onclick="removeVocab(${idx})">Удалить</button>
+    function renderVocab() {
+      const list = document.getElementById('vocab-list');
+      list.innerHTML = '';
+      const langs = [
+        ['pinyin','CN (пиньинь)'], ['ru','RU'], ['tt','TT'],
+        ['en','EN'], ['kz','KZ'], ['bash','BASH']
+      ];
+      getVocabs().forEach((v, idx) => {
+        let rows = '';
+        langs.forEach(([key, name]) => {
+          if (v[key]) rows += `<tr><td>${name}</td><td>${escapeHtml(v[key])}</td></tr>`;
+        });
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span class="vocab-word">${escapeHtml(v.word)}</span>
+          ${rows ? `<table class="lang-table"><tr><th>Язык</th><th>Перевод / форма</th></tr>${rows}</table>` : ''}
+          <div class="vocab-buttons">
+            <button class="btn btn-slovar" style="padding:.45rem .9rem; font-size:.85rem;" onclick="editVocab(${idx})">✏️ Редактировать</button>
+            <button class="btn btn-export" style="padding:.45rem .9rem; font-size:.85rem;" onclick="removeVocab(${idx})">Удалить</button>
+          </div>`;
+        list.appendChild(li);
+      });
+    }
 
+    let editIndex = null;
 
-    function let editIndex = null;
+    function addVocab() {
+      const word = document.getElementById('vocab-word').value.trim();
+      if (!word) return alert('Пожалуйста, введите основное слово.');
 
-function addVocab() {
-  const word = document.getElementById('vocab-word').value.trim();
-  if (!word) return alert('Пожалуйста, введите основное слово.');
+      const item = {
+        word: word,
+        pinyin: document.getElementById('vocab-pinyin').value.trim(),
+        ru: document.getElementById('vocab-ru').value.trim(),
+        tt: document.getElementById('vocab-tt').value.trim(),
+        en: document.getElementById('vocab-en').value.trim(),
+        kz: document.getElementById('vocab-kz').value.trim(),
+        bash: document.getElementById('vocab-bash').value.trim()
+      };
 
-  const item = {
-    word: word,
-    pinyin: document.getElementById('vocab-pinyin').value.trim(),
-    ru: document.getElementById('vocab-ru').value.trim(),
-    tt: document.getElementById('vocab-tt').value.trim(),
-    en: document.getElementById('vocab-en').value.trim(),
-    kz: document.getElementById('vocab-kz').value.trim(),
-    bash: document.getElementById('vocab-bash').value.trim()
-  };
-function editVocab(index) {
-  const v = getVocabs()[index];
-  editIndex = index;
-  ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
-    document.getElementById('vocab-' + k).value = v[k] || '');
-  document.querySelector('#add-vocab-form h3').textContent = 'Редактировать слово';
-  document.querySelector('#add-vocab-form button').textContent = 'Сохранить изменения';
-  document.getElementById('add-vocab-form').scrollIntoView({ behavior: 'smooth' });
-}
+      const items = getVocabs();
+      if (editIndex !== null) {
+        items[editIndex] = item;
+        editIndex = null;
+        document.getElementById('add-vocab-title').textContent = 'Добавить слово';
+        document.getElementById('add-vocab-btn').textContent = 'Добавить';
+      } else {
+        items.push(item);
+      }
 
-  const items = getVocabs();
-  if (editIndex !== null) {
-    items[editIndex] = item;   // сохраняем изменения
-    editIndex = null;
-    document.querySelector('#add-vocab-form h3').textContent = 'Добавить слово';
-    document.querySelector('#add-vocab-form button').textContent = 'Добавить';
-  } else {
-    items.push(item);          // добавляем новое
-  }
-
-  localStorage.setItem('myVocab', JSON.stringify(items));
-  ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
-    document.getElementById('vocab-' + k).value = '');
-  renderVocab();
-}
-
+      localStorage.setItem('myVocab', JSON.stringify(items));
+      ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
+        document.getElementById('vocab-' + k).value = '');
       renderVocab();
+    }
+
+    function editVocab(index) {
+      const v = getVocabs()[index];
+      editIndex = index;
+      ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
+        document.getElementById('vocab-' + k).value = v[k] || '');
+      document.getElementById('add-vocab-title').textContent = 'Редактировать слово';
+      document.getElementById('add-vocab-btn').textContent = 'Сохранить изменения';
+      document.getElementById('add-vocab-form').scrollIntoView({ behavior: 'smooth' });
     }
 
     function removeVocab(index) {
