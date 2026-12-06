@@ -1,258 +1,215 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Страничка БиблиографФа</title>
-<style>
-  :root {
-    --accent: #7c5cff;
-    --accent-soft: #efe9ff;
-    --ink: #33313b;
-    --card: #ffffff;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Georgia, 'Times New Roman', serif;
-    background: linear-gradient(160deg, #fdf6f0 0%, #eef1ff 100%);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-  header {
-    text-align: center;
-    padding: 48px 20px 24px;
-  }
-  header h1 {
-    font-size: 2.2rem;
-    letter-spacing: 1px;
-    color: var(--accent);
-  }
-  header p { margin-top: 8px; font-style: italic; color: #6b6775; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Страничка Библиограффа</title>
+  <style>
+    :root { --accent:#7c5cff; --card:#fff; --text:#333; --muted:#666; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin:0; background:linear-gradient(135deg,#f5f7fa,#c3cfe2); color:var(--text); min-height:100vh; }
+    header { text-align:center; padding:3rem 1rem 1.5rem; }
+    h1 { margin:0 0 .5rem; color:var(--accent); }
+    .subtitle { color:var(--muted); max-width:520px; margin:0 auto; }
+    nav { display:flex; flex-wrap:wrap; justify-content:center; gap:.8rem; max-width:640px; margin:1.5rem auto; }
+    .btn { display:inline-block; padding:.9rem 1.3rem; border:none; border-radius:12px; color:#fff; font-weight:600; cursor:pointer; transition:transform .15s; }
+    .btn:active { transform:scale(.97); }
+    .btn-slovar { background:#4f46e5; } .btn-calc { background:#10b981; }
+    .btn-about { background:#f59e0b; } .btn-export { background:#ef4444; }
+    .btn-import { background:#d63384; }
+    main { max-width:820px; margin:0 auto; padding:1.5rem 1rem; }
+    section { display:none; background:var(--card); border-radius:12px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    section.active { display:block; }
+    h2 { margin-top:0; border-bottom:1px solid #eee; padding-bottom:.5rem; }
 
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-    padding: 12px 20px 8px;
-  }
-  nav button {
-    font-family: inherit;
-    font-size: 1rem;
-    padding: 12px 26px;
-    border: 2px solid var(--accent);
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--accent);
-    cursor: pointer;
-    transition: all .2s ease;
-  }
-  nav button:hover { background: var(--accent); color: #fff; transform: translateY(-2px); }
-  nav button.active { background: var(--accent); color: #fff; }
+    #vocab-list { list-style:none; padding:0; }
+    #vocab-list li { border:1px solid #eee; border-radius:10px; padding:1rem; margin-bottom:1rem; }
+    .vocab-word { font-weight:700; font-size:1.1rem; }
+    .lang-table { width:100%; border-collapse:collapse; font-size:.92rem; margin-top:.6rem; }
+    .lang-table th, .lang-table td { border:1px solid #e5e7eb; padding:.45rem .6rem; text-align:left; }
+    .lang-table th { background:#f8fafc; }
 
-  main {
-    max-width: 720px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-    flex: 1;
-  }
-  section { display: none; }
-  section.visible { display: block; animation: fade .3s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    #add-vocab-form { margin-top:1.5rem; border-top:1px dashed #ddd; padding-top:1rem; }
+    #add-vocab-form input { display:block; width:100%; box-sizing:border-box; margin-bottom:.5rem; padding:.55rem; border:1px solid #ddd; border-radius:6px; }
 
-  .card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 20px 24px;
-    margin-top: 16px;
-    box-shadow: 0 4px 18px rgba(124, 92, 255, .10);
-  }
-  .card h3 { color: var(--accent); margin-bottom: 8px; }
-  .card .translation { color: #6b6775; font-style: italic; }
-
-  form.add-word {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  form.add-word input {
-    flex: 1 1 140px;
-    padding: 10px 14px;
-    border: 1px solid #d9d4e8;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: .95rem;
-  }
-  form.add-word button {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
-    font-family: inherit;
-    font-size: .95rem;
-    cursor: pointer;
-  }
-  form.add-word button:hover { filter: brightness(1.1); }
-
-  .calc label { display: block; margin: 12px 0 4px; font-weight: bold; }
-  .calc input {
-    width: 100%;
-    max-width: 260px;
-    padding: 10px 14px;
-    border: 1px solid #d9d4e8;
-    border-radius: 10px;
-    font-family: inherit;
-    font-size: 1rem;
-  }
-  .calc .result {
-    margin-top: 16px;
-    padding: 14px 18px;
-    background: var(--accent-soft);
-    border-radius: 12px;
-    font-size: 1.1rem;
-    display: none;
-  }
-  .calc button.go {
-    margin-top: 16px;
-    padding: 12px 28px;
-    border: none;
-    border-radius: 999px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 1rem;
-    font-family: inherit;
-    cursor: pointer;
-  }
-  .calc button.go:hover { filter: brightness(1.1); }
-
-  footer {
-    text-align: center;
-    padding: 20px;
-    color: #9a94a8;
-    font-size: .9rem;
-  }
-</style>
+    .calc-group { margin-bottom:1rem; }
+    .calc-label { display:block; margin-bottom:.3rem; color:var(--muted); }
+    .calc-input { padding:.55rem; width:100%; max-width:240px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; }
+    .result-box { margin-top:1.2rem; background:#f8fafc; padding:1rem; border-radius:8px; }
+    .result-value { font-weight:bold; color:var(--accent); }
+    .about-text { line-height:1.6; color:var(--muted); }
+  </style>
 </head>
 <body>
+  <header>
+    <h1>Страничка Библиограффа</h1>
+    <p class="subtitle">Мультиязычный словарик, расчёт петель и уютный уголок</p>
+    <nav>
+      <button class="btn btn-slovar" onclick="showSection('vocab')">📖 Словарик</button>
+      <button class="btn btn-calc" onclick="showSection('calc')">🧶 Расчёт петель</button>
+      <button class="btn btn-about" onclick="showSection('about')">🌸 О сайте</button>
+      <button class="btn btn-export" onclick="exportVocab()">💾 Скачать слова</button>
+      <button class="btn btn-import" onclick="importVocab()">📂 Загрузить слова</button>
+    </nav>
+  </header>
 
-<header>
-  <h1>Моя страничка</h1>
-  <p>тихое место для слов и петель ❄🧶</p>
-</header>
+  <main>
+    <section id="vocab" class="active">
+      <h2>Словарик</h2>
+      <ul id="vocab-list"></ul>
+      <div id="add-vocab-form">
+        <h3>Добавить слово</h3>
+        <input type="text" id="vocab-word" placeholder="Основное слово (СюэБао)">
+        <input type="text" id="vocab-pinyin" placeholder="Пиньинь (xuě bào)">
+        <input type="text" id="vocab-ru" placeholder="RU перевод (снежный барс)">
+        <input type="text" id="vocab-tt" placeholder="TT перевод (кар башы)">
+        <input type="text" id="vocab-en" placeholder="EN перевод (snow leopard)">
+        <input type="text" id="vocab-kz" placeholder="KZ перевод (қар барысы)">
+        <input type="text" id="vocab-bash" placeholder="BASH перевод (ҡар барыҫы)">
+        <button class="btn btn-slovar" onclick="addVocab()">Добавить</button>
+      </div>
+    </section>
 
-<nav>
-  <button class="active" onclick="show('slovarik', this)">📖 Словарик</button>
-  <button onclick="show('petli', this)">🧶 Расчёт петель</button>
-  <button onclick="show('about', this)">🌸 О сайте</button>
-</nav>
+    <section id="calc">
+      <h2>Расчёт петель</h2>
+      <div class="calc-group">
+        <label class="calc-label">Петли в 10 см (плотность)</label>
+        <input type="number" id="stitches-10cm" class="calc-input" placeholder="например, 22">
+      </div>
+      <div class="calc-group">
+        <label class="calc-label">Ширина изделия, см</label>
+        <input type="number" id="width-cm" class="calc-input" placeholder="например, 50">
+      </div>
+      <button class="btn btn-calc" onclick="calculateStitches()">Посчитать</button>
+      <div class="result-box" id="calc-result" style="display:none;">
+        <p>Нужно петель для набора: <span class="result-value" id="result-stitches">—</span></p>
+        <p>С учётом симметрии (чётное число): <span class="result-value" id="result-even">—</span></p>
+        <p>С кромочными (+2): <span class="result-value" id="result-with-edges">—</span></p>
+      </div>
+    </section>
 
-<main>
+    <section id="about">
+      <h2>О сайте</h2>
+      <p class="about-text">
+        Мой маленький уютный уголок: здесь я собираю слова на разных языках,
+        считаю петли для вязания и просто радуюсь мелочам. 🧶✨<br/><br/>
+        СюэБао — снежный барс — уже тут, а дальше будет ещё интереснее.
+      </p>
+    </section>
+  </main>
 
-  <!-- Словарик -->
-  <section id="slovarik" class="visible">
-    <div id="word-list"></div>
-    <div class="card">
-      <h3>Добавить слово</h3>
-      <form class="add-word" onsubmit="addWord(event)">
-        <input type="text" id="w-word" placeholder="Слово" required>
-        <input type="text" id="w-trans" placeholder="Перевод / значение">
-        <input type="text" id="w-note" placeholder="Заметка (необязательно)">
-        <button type="submit">Добавить</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Расчёт петель -->
-  <section id="petli" class="calc">
-    <div class="card">
-      <h3>🧶 Калькулятор петель</h3>
-      <p>Свяжи образец 10×10 см, посчитай в нём петли — и подставь сюда.</p>
-      <label for="density">Плотность: петель в 10 см</label>
-      <input type="number" id="density" step="0.1" min="0.1" placeholder="например, 20">
-      <label for="width">Нужная ширина изделия, см</label>
-      <input type="number" id="width" step="1" min="1" placeholder="например, 50">
-      <button class="go" onclick="calcLoops()">Рассчитать</button>
-      <div class="result" id="calc-result"></div>
-    </div>
-  </section>
-
-  <!-- О сайте -->
-  <section id="about">
-    <div class="card">
-      <h3>🌸 О сайте</h3>
-      <p>Здесь я собираю красивые слова и полезные мелочи для рукоделия. Сайт сделан на GitHub Pages — бесплатно и с любовью.</p>
-    </div>
-  </section>
-
-</main>
-
-<footer>сделано с ❤ и спицами</footer>
-
-<script>
-  // слова по умолчанию
-  let words = [
-    { word: "Сяосюэ (小雪)", trans: "Малые снега", note: "20-й сезон китайского календаря, ~22 ноября" }
-  ];
-  try {
-    const saved = localStorage.getItem("myWords");
-    if (saved) words = JSON.parse(saved);
-  } catch(e) {}
-
-  function renderWords() {
-    const list = document.getElementById("word-list");
-    list.innerHTML = words.map(w => `
-      <div class="card">
-        <h3>${escapeHtml(w.word)}</h3>
-        <div class="translation">${escapeHtml(w.trans || "")}</div>
-        ${w.note ? `<p>${escapeHtml(w.note)}</p>` : ""}
-      </div>`).join("");
-  }
-  function escapeHtml(s) {
-    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-  function addWord(e) {
-    e.preventDefault();
-    words.unshift({
-      word: document.getElementById("w-word").value.trim(),
-      trans: document.getElementById("w-trans").value.trim(),
-      note: document.getElementById("w-note").value.trim()
-    });
-    localStorage.setItem("myWords", JSON.stringify(words));
-    document.getElementById("w-word").value = "";
-    document.getElementById("w-trans").value = "";
-    document.getElementById("w-note").value = "";
-    renderWords();
-  }
-  renderWords();
-
-  function show(id, btn) {
-    document.querySelectorAll("main section").forEach(s => s.classList.remove("visible"));
-    document.getElementById(id).classList.add("visible");
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  }
-
-  function calcLoops() {
-    const d = parseFloat(document.getElementById("density").value);
-    const w = parseFloat(document.getElementById("width").value);
-    const box = document.getElementById("calc-result");
-    if (!d || !w || d <= 0 || w <= 0) {
-      box.style.display = "block";
-      box.textContent = "Пожалуйста, заполни оба поля числами больше нуля 🙂";
-      return;
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
     }
-    let n = Math.round(d * w / 10);
-    if (n % 2 !== 0) n += 1; // делаем чётным, чтобы узор был симметричным
-    box.style.display = "block";
-    box.innerHTML = `На ширину ${w} см нужно набрать примерно <b>${n} петель</b>.<br>
-      Если нужны кромочные — набирай <b>${n + 2}</b> (по одной с каждой стороны).`;
-  }
-</script>
 
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function getVocabs() {
+      const items = JSON.parse(localStorage.getItem('myVocab') || '[]');
+      // старый формат {word, desc} превращаем в новый
+      return items.map(it => it.ru || !it.desc ? it : Object.assign({}, it, { ru: it.desc }));
+    }
+
+    function renderVocab() {
+      const list = document.getElementById('vocab-list');
+      list.innerHTML = '';
+      const langs = [
+        ['pinyin','CN (пиньинь)'], ['ru','RU'], ['tt','TT'],
+        ['en','EN'], ['kz','KZ'], ['bash','BASH']
+      ];
+      getVocabs().forEach((v, idx) => {
+        let rows = '';
+        langs.forEach(([key, name]) => {
+          if (v[key]) rows += `<tr><td>${name}</td><td>${escapeHtml(v[key])}</td></tr>`;
+        });
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span class="vocab-word">${escapeHtml(v.word)}</span>
+          ${rows ? `<table class="lang-table"><tr><th>Язык</th><th>Перевод / форма</th></tr>${rows}</table>` : ''}
+          <br>
+          <button class="btn btn-export" style="margin-top:.5rem; padding:.45rem .9rem; font-size:.85rem;" onclick="removeVocab(${idx})">Удалить</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    function addVocab() {
+      const word = document.getElementById('vocab-word').value.trim();
+      if (!word) return alert('Пожалуйста, введите основное слово.');
+      const items = getVocabs();
+      items.push({
+        word: word,
+        pinyin: document.getElementById('vocab-pinyin').value.trim(),
+        ru: document.getElementById('vocab-ru').value.trim(),
+        tt: document.getElementById('vocab-tt').value.trim(),
+        en: document.getElementById('vocab-en').value.trim(),
+        kz: document.getElementById('vocab-kz').value.trim(),
+        bash: document.getElementById('vocab-bash').value.trim()
+      });
+      localStorage.setItem('myVocab', JSON.stringify(items));
+      ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
+        document.getElementById('vocab-' + k).value = '');
+      renderVocab();
+    }
+
+    function removeVocab(index) {
+      const items = getVocabs();
+      items.splice(index, 1);
+      localStorage.setItem('myVocab', JSON.stringify(items));
+      renderVocab();
+    }
+
+    function exportVocab() {
+      const blob = new Blob([localStorage.getItem('myVocab') || '[]'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-vocab.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importVocab() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error('bad format');
+            localStorage.setItem('myVocab', JSON.stringify(parsed));
+            renderVocab();
+            alert('Слова успешно загружены!');
+          } catch (err) {
+            alert('Ошибка при чтении файла. Проверьте, что это корректный JSON.');
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function calculateStitches() {
+      const p10 = parseFloat(document.getElementById('stitches-10cm').value) || 0;
+      const width = parseFloat(document.getElementById('width-cm').value) || 0;
+      if (p10 <= 0 || width <= 0) return alert('Введите корректные значения.');
+      const total = Math.round(p10 / 10 * width);
+      const even = total % 2 === 0 ? total : total + 1;
+      document.getElementById('result-stitches').textContent = total;
+      document.getElementById('result-even').textContent = even;
+      document.getElementById('result-with-edges').textContent = even + 2;
+      document.getElementById('calc-result').style.display = 'block';
+    }
+
+    renderVocab();
+  </script>
 </body>
 </html>
