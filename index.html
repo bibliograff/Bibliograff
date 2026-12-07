@@ -133,7 +133,7 @@
       const langs = [
   ['pinyin','CN'], ['ru','RU'], ['tt','TT'],
   ['en','EN'], ['kz','KZ'], ['bash','BASH'],
-  ['note','Прим.']
+  ['note']
 ];
 
       getVocabs().forEach((v, idx) => {
@@ -164,7 +164,7 @@
       const kz = document.getElementById('vocab-kz').value.trim();
       const bash = document.getElementById('vocab-bash').value.trim();
       const note = document.getElementById('vocab-bash').value.trim();
-
+      
 
       // Слово необязательно: если не ввели — берём пиньинь или первый перевод
       const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash;
@@ -191,7 +191,7 @@
     function editVocab(index) {
       const v = getVocabs()[index];
       editIndex = index;
-      ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
+      ['word','pinyin','ru','tt','en','kz','bash', 'note' ].forEach(k =>
         document.getElementById('vocab-' + k).value = v[k] || '');
       document.getElementById('add-vocab-title').textContent = 'Редактировать слово';
       document.getElementById('add-vocab-btn').textContent = 'Сохранить изменения';
