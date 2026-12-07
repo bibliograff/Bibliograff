@@ -70,13 +70,13 @@
       <div id="add-vocab-form">
         <h3 id="add-vocab-title">Добавить слово</h3>
         <input type="text" id="vocab-word" placeholder="Заголовок словарной статьи (например, 雪豹, Сюэ Бао)">
-        <input type="text" id="vocab-word" placeholder="Примечание">
-       <input type="text" id="vocab-pinyin" placeholder="CN (雪豹 (xuě bào)">
+        <input type="text" id="vocab-pinyin" placeholder="CN (雪豹 (xuě bào)">
         <input type="text" id="vocab-ru" placeholder="RU перевод (снежный барс)">
         <input type="text" id="vocab-tt" placeholder="TT перевод (ак барс)">
         <input type="text" id="vocab-en" placeholder="EN перевод (snow leopard)">
         <input type="text" id="vocab-kz" placeholder="KZ перевод (қар барысы)">
         <input type="text" id="vocab-bash" placeholder="BASH перевод (ҡар барсыһы)">
+         <input type="text" id="vocab-note" placeholder="Примечание">
         <button class="btn btn-slovar" id="add-vocab-btn" onclick="addVocab()">Добавить</button>
       </div>
     </section>
@@ -131,9 +131,11 @@
       const list = document.getElementById('vocab-list');
       list.innerHTML = '';
       const langs = [
-       ['pinyin','CN'], ['ru','RU'], ['tt','TT'],
-        ['en','EN'], ['kz','KZ'], ['bash','BASH']
-      ];
+  ['pinyin','CN'], ['ru','RU'], ['tt','TT'],
+  ['en','EN'], ['kz','KZ'], ['bash','BASH'],
+  ['note','Прим.']
+];
+
       getVocabs().forEach((v, idx) => {
         let rows = '';
         langs.forEach(([key, name]) => {
@@ -166,7 +168,7 @@
       const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash;
       if (!word) return alert('Введите хотя бы слово или один перевод.');
 
-      const item = { word, pinyin, ru, tt, en, kz, bash };
+      const item = { word, pinyin, ru, tt, en, kz, bash, note };
 
       const items = getVocabs();
       if (editIndex !== null) {
@@ -179,7 +181,7 @@
       }
 
       localStorage.setItem('myVocab', JSON.stringify(items));
-      ['word','pinyin','ru','tt','en','kz','bash'].forEach(k =>
+      ['word','pinyin','ru','tt','en','kz','bash', 'note'].forEach(k =>
         document.getElementById('vocab-' + k).value = '');
       renderVocab();
     }
