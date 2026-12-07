@@ -163,11 +163,11 @@
       const en = document.getElementById('vocab-en').value.trim();
       const kz = document.getElementById('vocab-kz').value.trim();
       const bash = document.getElementById('vocab-bash').value.trim();
-      const note = document.getElementById('vocab-bash').value.trim();
+      const note = document.getElementById('vocab-note').value.trim();
       
 
       // Слово необязательно: если не ввели — берём пиньинь или первый перевод
-      const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash;
+      const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash|| note||;
       if (!word) return alert('Введите хотя бы слово или один перевод.');
 
       const item = { word, pinyin, ru, tt, en, kz, bash, note };
