@@ -167,7 +167,7 @@
       
 
       // Слово необязательно: если не ввели — берём пиньинь или первый перевод
-      const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash|| note||;
+      const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash|| note;
       if (!word) return alert('Введите хотя бы слово или один перевод.');
 
       const item = { word, pinyin, ru, tt, en, kz, bash, note };
