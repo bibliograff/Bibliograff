@@ -16,21 +16,31 @@
     .btn-slovar { background:#4f46e5; } .btn-calc { background:#10b981; }
     .btn-about { background:#f59e0b; } .btn-export { background:#ef4444; }
     .btn-import { background:#d63384; }
-    main { max-width:820px; margin:0 auto; padding:1.5rem 1rem; }
+    main { max-width:900px; margin:0 auto; padding:1.5rem 1rem; }
     section { display:none; background:var(--card); border-radius:12px; padding:1.5rem; box-shadow:0 2px 8px rgba(0,0,0,.06); }
     section.active { display:block; }
     h2 { margin-top:0; border-bottom:1px solid #eee; padding-bottom:.5rem; }
 
-    #vocab-list { list-style:none; padding:0; }
-    #vocab-list li { border:1px solid #eee; border-radius:10px; padding:1rem; margin-bottom:1rem; }
-    .vocab-word { font-weight:700; font-size:1.1rem; }
-    .lang-table { width:100%; border-collapse:collapse; font-size:.92rem; margin-top:.6rem; }
-    .lang-table th, .lang-table td { border:1px solid #e5e7eb; padding:.45rem .6rem; text-align:left; }
-    .lang-table th { background:#f8fafc; }
+    /* Сетка карточек: на компе 4 в ряд, на планшете 2, на телефоне 1 */
+    #vocab-list { list-style:none; padding:0; margin:0; display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:1rem; }
+    #vocab-list li { border:1px solid #eee; border-radius:10px; padding:.9rem .9rem .8rem;
+      margin:0; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+    /* Цветная полоска сверху, как на том сайте — цвета чередуются */
+    #vocab-list li::before { content:''; position:absolute; top:0; left:0; right:0; height:6px; }
+    #vocab-list li:nth-child(4n+1)::before { background:#7c5cff; }
+    #vocab-list li:nth-child(4n+2)::before { background:#10b981; }
+    #vocab-list li:nth-child(4n+3)::before { background:#f59e0b; }
+    #vocab-list li:nth-child(4n+4)::before { background:#ef4444; }
+    .vocab-word { font-weight:700; font-size:1.05rem; margin:.4rem 0 .5rem; word-break:break-word; }
+    .lang-row { display:flex; gap:.4rem; font-size:.85rem; padding:.25rem 0; border-top:1px dotted #eee; }
+    .lang-name { font-weight:600; color:var(--muted); min-width:38px; flex-shrink:0; }
+    .lang-value { word-break:break-word; }
+    .vocab-buttons { display:flex; gap:.4rem; margin-top:auto; padding-top:.7rem; }
+    .vocab-buttons .btn { flex:1; padding:.4rem .3rem; font-size:.78rem; border-radius:8px; }
 
     #add-vocab-form { margin-top:1.5rem; border-top:1px dashed #ddd; padding-top:1rem; }
     #add-vocab-form input { display:block; width:100%; box-sizing:border-box; margin-bottom:.5rem; padding:.55rem; border:1px solid #ddd; border-radius:6px; }
-    .vocab-buttons { display:flex; gap:.5rem; margin-top:.6rem; }
 
     .calc-group { margin-bottom:1rem; }
     .calc-label { display:block; margin-bottom:.3rem; color:var(--muted); }
@@ -59,13 +69,13 @@
       <ul id="vocab-list"></ul>
       <div id="add-vocab-form">
         <h3 id="add-vocab-title">Добавить слово</h3>
-        <input type="text" id="vocab-word" placeholder="Основное слово (雪豹 Сюэ Бао)">
+        <input type="text" id="vocab-word" placeholder="Слово — необязательно (иероглифы 雪豹, Сюэ Бао, любое)">
         <input type="text" id="vocab-pinyin" placeholder="Пиньинь (xuě bào)">
         <input type="text" id="vocab-ru" placeholder="RU перевод (снежный барс)">
         <input type="text" id="vocab-tt" placeholder="TT перевод (ак барс)">
         <input type="text" id="vocab-en" placeholder="EN перевод (snow leopard)">
         <input type="text" id="vocab-kz" placeholder="KZ перевод (қар барысы)">
-        <input type="text" id="vocab-bash" placeholder="BASH перевод (ҡар барсыһы)">
+        <input type="text" id="vocab-bash" placeholder="BASH перевод (ҡар барыҫы)">
         <button class="btn btn-slovar" id="add-vocab-btn" onclick="addVocab()">Добавить</button>
       </div>
     </section>
@@ -120,21 +130,21 @@
       const list = document.getElementById('vocab-list');
       list.innerHTML = '';
       const langs = [
-        ['pinyin','CN (пиньинь)'], ['ru','RU'], ['tt','TT'],
+        ['pinyin','пиньинь'], ['ru','RU'], ['tt','TT'],
         ['en','EN'], ['kz','KZ'], ['bash','BASH']
       ];
       getVocabs().forEach((v, idx) => {
         let rows = '';
         langs.forEach(([key, name]) => {
-          if (v[key]) rows += `<tr><td>${name}</td><td>${escapeHtml(v[key])}</td></tr>`;
+          if (v[key]) rows += `<div class="lang-row"><span class="lang-name">${name}</span><span class="lang-value">${escapeHtml(v[key])}</span></div>`;
         });
         const li = document.createElement('li');
         li.innerHTML = `
           <span class="vocab-word">${escapeHtml(v.word)}</span>
-          ${rows ? `<table class="lang-table"><tr><th>Язык</th><th>Перевод / форма</th></tr>${rows}</table>` : ''}
+          ${rows}
           <div class="vocab-buttons">
-            <button class="btn btn-slovar" style="padding:.45rem .9rem; font-size:.85rem;" onclick="editVocab(${idx})">✏️ Редактировать</button>
-            <button class="btn btn-export" style="padding:.45rem .9rem; font-size:.85rem;" onclick="removeVocab(${idx})">Удалить</button>
+            <button class="btn btn-slovar" onclick="editVocab(${idx})">✏️</button>
+            <button class="btn btn-export" onclick="removeVocab(${idx})">🗑</button>
           </div>`;
         list.appendChild(li);
       });
@@ -143,18 +153,19 @@
     let editIndex = null;
 
     function addVocab() {
-      const word = document.getElementById('vocab-word').value.trim();
-      if (!word) return alert('Пожалуйста, введите основное слово.');
+      const wordEl = document.getElementById('vocab-word');
+      const pinyin = document.getElementById('vocab-pinyin').value.trim();
+      const ru = document.getElementById('vocab-ru').value.trim();
+      const tt = document.getElementById('vocab-tt').value.trim();
+      const en = document.getElementById('vocab-en').value.trim();
+      const kz = document.getElementById('vocab-kz').value.trim();
+      const bash = document.getElementById('vocab-bash').value.trim();
 
-      const item = {
-        word: word,
-        pinyin: document.getElementById('vocab-pinyin').value.trim(),
-        ru: document.getElementById('vocab-ru').value.trim(),
-        tt: document.getElementById('vocab-tt').value.trim(),
-        en: document.getElementById('vocab-en').value.trim(),
-        kz: document.getElementById('vocab-kz').value.trim(),
-        bash: document.getElementById('vocab-bash').value.trim()
-      };
+      // Слово необязательно: если не ввели — берём пиньинь или первый перевод
+      const word = wordEl.value.trim() || pinyin || ru || tt || en || kz || bash;
+      if (!word) return alert('Введите хотя бы слово или один перевод.');
+
+      const item = { word, pinyin, ru, tt, en, kz, bash };
 
       const items = getVocabs();
       if (editIndex !== null) {
